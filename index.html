@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061326">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JARVIS 2.0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/jarvis-192.png">
+<title>JARVIS 2.0</title>
+<style>
+:root{--bg:#061326;--panel:#0b1d35;--panel2:#102846;--line:#1b4770;--cyan:#5edbff;--blue:#168bff;--text:#e8f6ff;--muted:#8baecb;--green:#53e0ae;--red:#ff7188}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#123b68 0%,var(--bg) 55%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:#061326eF;border-bottom:1px solid var(--line);backdrop-filter:blur(14px);padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border:1px solid var(--cyan);border-radius:50%;display:grid;place-items:center;color:var(--cyan);font-weight:900;box-shadow:0 0 18px #168bff66}.brand h1{font-size:17px;letter-spacing:2px;margin:0}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px}
+.status{font-size:11px;color:var(--green);border:1px solid #287e72;padding:5px 9px;border-radius:99px}
+main{max-width:1100px;margin:auto;padding:20px 16px 90px}
+.hero{border:1px solid var(--line);border-radius:22px;padding:22px;background:linear-gradient(135deg,#102e50,#07182d 70%);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #2d9fff44;border-radius:50%;right:-80px;top:-100px;box-shadow:0 0 0 18px #168bff0d,0 0 0 40px #168bff09}
+.kicker{color:var(--cyan);font-size:11px;letter-spacing:2px}.hero h2{font-size:clamp(25px,5vw,40px);margin:8px 0}.hero p{color:var(--muted);max-width:600px;margin:0 0 18px}
+button,.btn{border:1px solid #2779b7;background:linear-gradient(135deg,#1267aa,#0d3b68);color:white;padding:10px 14px;border-radius:11px;font-weight:650;cursor:pointer}
+button.secondary{background:#102846;border-color:var(--line)}button.danger{background:#481d35;border-color:#8b3b62}button:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:13px;margin-top:15px}.card{grid-column:span 4;background:linear-gradient(160deg,#0c203a,#08182c);border:1px solid var(--line);border-radius:17px;padding:16px;min-width:0}.card.wide{grid-column:span 8}.card.full{grid-column:1/-1}
+.card h3{margin:0 0 11px;font-size:14px;letter-spacing:.7px}.muted{color:var(--muted)}.big{font-size:27px;font-weight:750;color:var(--cyan)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+input,textarea,select{width:100%;background:#061426;border:1px solid #24517a;border-radius:10px;color:var(--text);padding:11px;font:inherit;margin:5px 0}textarea{min-height:78px;resize:vertical}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.actions button{flex:1}
+.nav{display:flex;gap:7px;overflow:auto;margin:16px 0 4px;padding-bottom:3px}.nav button{white-space:nowrap;padding:8px 12px;background:#0b2039}.nav button.active{background:#1267aa;border-color:var(--cyan)}
+.panel{display:none}.panel.active{display:block}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #173653;padding:9px 0}.item:last-child{border:0}.item small{display:block;color:var(--muted)}
+.pill{font-size:10px;color:var(--cyan);border:1px solid #23547d;padding:3px 7px;border-radius:99px}
+.timer{font-size:48px;text-align:center;font-variant-numeric:tabular-nums;color:var(--cyan);font-weight:800;padding:8px}
+footer{text-align:center;color:#678aa8;font-size:11px;padding:22px}
+@media(max-width:760px){.card{grid-column:span 6}.card.wide{grid-column:1/-1}}
+@media(max-width:480px){main{padding:14px 12px 80px}.card{grid-column:1/-1}.hero{padding:18px}.hero h2{font-size:27px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">J</div><div><h1>JARVIS 2.0</h1><small>PERSONAL CONTROL SYSTEM</small></div></div><div class="status">● LOCAL / READY</div></header>
+<main>
+<section class="hero">
+<div class="kicker">SYSTEM ONLINE · LOCAL-FIRST</div>
+<h2>Good day. How can I assist?</h2>
+<p>Your personal command centre. Tasks, study sessions, expenses and notes stay on this device. No account or cloud sync.</p>
+<div class="actions"><button onclick="openAI()">◈ Open ChatGPT Voice</button><button class="secondary" onclick="startVoiceCommand()">🎙 Voice command</button><button class="secondary" onclick="showPanel('capture')">＋ Quick capture</button></div><p class="muted" id="voiceStatus" aria-live="polite">Voice commands: ready when supported by your browser.</p>
+</section>
+<nav class="nav" aria-label="JARVIS modules">
+<button class="active" data-panel="overview">Overview</button><button data-panel="tasks">Tasks</button><button data-panel="finance">Finance</button><button data-panel="study">Study</button><button data-panel="notes">Notes</button><button data-panel="capture">Quick capture</button><button data-panel="settings">Settings</button>
+</nav>
+<section id="overview" class="panel active">
+<div class="grid">
+<div class="card"><h3>LOCAL DATE & TIME</h3><div class="big" id="clock">--:--</div><div class="muted" id="date"></div></div>
+<div class="card"><h3>TASKS OPEN</h3><div class="big" id="taskCount">0</div><div class="muted">Pending tasks</div></div>
+<div class="card"><h3>THIS MONTH SPEND</h3><div class="big" id="monthSpend">₹0</div><div class="muted">Recorded locally</div></div>
+<div class="card wide"><h3>COMMAND DECK</h3><div class="actions"><button onclick="showPanel('tasks')">＋ Add task</button><button onclick="showPanel('finance')">₹ Log expense</button><button onclick="showPanel('study')">▶ Study timer</button></div></div>
+<div class="card"><h3>DEVICE STATUS</h3><div class="item"><span>Connectivity</span><span class="pill" id="net">Checking</span></div><div class="item"><span>Battery API</span><span class="pill" id="battery">Not available</span></div><small class="muted">Browser support varies. No device telemetry is uploaded.</small></div>
+</div>
+</section>
+<section id="tasks" class="panel"><div class="grid"><div class="card full"><h3>TASK MANAGER</h3><input id="taskInput" placeholder="What needs to be done?"><div class="row"><input id="taskDue" type="date"><button onclick="addTask()">Add task</button></div><div id="taskList"></div></div></div></section>
+<section id="finance" class="panel"><div class="grid"><div class="card full"><h3>EXPENSE TRACKER</h3><div class="row"><input id="expenseAmount" type="number" min="0" step=".01" placeholder="Amount (₹)"><input id="expenseCategory" placeholder="Category e.g. Food"></div><input id="expenseNote" placeholder="Description (optional)"><button onclick="addExpense()">Save expense</button><div id="expenseList"></div><h3 style="margin-top:18px">TOTAL SPEND: <span class="big" id="totalSpend">₹0</span></h3></div></div></section>
+<section id="study" class="panel"><div class="grid"><div class="card full"><h3>FOCUS TIMER</h3><div class="timer" id="timer">50:00</div><div class="row"><button onclick="startTimer()">Start 50 min</button><button class="secondary" onclick="pauseTimer()">Pause</button><button class="secondary" onclick="resetTimer()">Reset</button></div><p class="muted" id="studyStatus">Ready for a focused session.</p><input id="studySubject" placeholder="Study subject / topic"><button onclick="saveStudy()">Log completed session</button><div id="studyLog"></div></div></div></section>
+<section id="notes" class="panel"><div class="grid"><div class="card full"><h3>PERSONAL NOTES</h3><input id="noteTitle" placeholder="Note title"><textarea id="noteBody" placeholder="Write your note..."></textarea><button onclick="saveNote()">Save note</button><div id="noteList"></div></div></div></section>
+<section id="capture" class="panel"><div class="grid"><div class="card full"><h3>QUICK CAPTURE</h3><input id="captureText" placeholder="Capture a thought, task or idea"><select id="captureType"><option value="task">Save as task</option><option value="note">Save as note</option></select><button onclick="quickCapture()">Capture</button><p class="muted">Use this panel for fast entry. Data remains in this browser profile.</p></div></div></section>
+<section id="settings" class="panel"><div class="grid"><div class="card full">
+<h3>CLOUD SYNC · SUPABASE</h3>
+<p class="muted">Connect the same Supabase project on iPhone and Windows. Sign in with the same email on both devices. Your records are protected by per-user Row Level Security.</p>
+<label class="muted" for="sbUrl">Supabase Project URL</label><input id="sbUrl" placeholder="https://YOUR-PROJECT.supabase.co" autocomplete="url">
+<label class="muted" for="sbKey">Supabase Publishable Key</label><input id="sbKey" placeholder="sb_publishable_..." autocomplete="off">
+<div class="actions"><button onclick="saveCloudConfig()">Save connection</button><button class="secondary" onclick="testCloud()">Test connection</button></div>
+<hr style="border-color:#173653">
+<label class="muted" for="authEmail">Account email</label><input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email">
+<label class="muted" for="authPassword">Password</label><input id="authPassword" type="password" placeholder="At least 8 characters" autocomplete="current-password">
+<div class="actions"><button onclick="signUpCloud()">Create account</button><button class="secondary" onclick="signInCloud()">Sign in</button><button class="secondary" onclick="signOutCloud()">Sign out</button></div>
+<p id="cloudStatus" class="muted" aria-live="polite">Cloud sync not configured.</p>
+<p class="muted">Use the same account on both devices. Keep the publishable key only; never paste a secret/service-role key here.</p>
+</div><div class="card full"><h3>DATA & PRIVACY</h3><p class="muted">All app records are stored locally in this browser's local storage. Export a backup regularly. Import replaces the current JARVIS data.</p><div class="actions"><button onclick="exportData()">Export backup</button><button class="secondary" onclick="document.getElementById('importFile').click()">Import backup</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"><button class="danger" onclick="clearData()">Erase all local data</button></div><p id="settingsStatus" class="muted"></p><hr style="border-color:#173653"><h3>AI CONNECTION</h3><p class="muted">ChatGPT opens separately. This app does not read your ChatGPT conversations or send your local records to an AI service.</p><button onclick="openAI()">Open ChatGPT</button><p class="muted">No API key is stored. No API billing is triggered.</p></div></div></section>
+</main>
+<footer>JARVIS 2.0 · LOCAL-FIRST · No account · No cloud sync</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const KEY='jarvis20_data_v1';
+let db=load(), timerSeconds=3000, timerHandle=null;
+let sbClient=null, cloudChannel=null, cloudSaveTimer=null, applyingRemote=false, cloudUser=null;
+const CLOUD_CFG_KEY='jarvis21_supabase_config';
+function cloudConfig(){try{return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY)||'{}')}catch(e){return {}}}
+function cloudMessage(s){const el=document.getElementById('cloudStatus');if(el)el.textContent=s}
+function setCloudClient(){
+ const c=cloudConfig();
+ if(!c.url||!c.key||!window.supabase){sbClient=null;return false}
+ try{sbClient=window.supabase.createClient(c.url,c.key);return true}catch(e){sbClient=null;cloudMessage('Invalid Supabase configuration.');return false}
+}
+function saveCloudConfig(){
+ const url=document.getElementById('sbUrl').value.trim().replace(/\/$/,'');
+ const key=document.getElementById('sbKey').value.trim();
+ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!key){cloudMessage('Enter a valid Supabase project URL and publishable key.');return}
+ localStorage.setItem(CLOUD_CFG_KEY,JSON.stringify({url,key}));
+ setCloudClient();cloudMessage('Connection settings saved on this device. Sign in to enable sync.');
+}
+function hydrateCloudConfig(){
+ const c=cloudConfig();const u=document.getElementById('sbUrl'),k=document.getElementById('sbKey');
+ if(u)u.value=c.url||'';if(k)k.value=c.key||'';
+ if(setCloudClient())cloudMessage('Cloud settings loaded. Sign in to synchronise.');
+}
+async function testCloud(){
+ if(!sbClient&&!setCloudClient()){cloudMessage('Save a valid project URL and publishable key first.');return}
+ try{const {data:{session},error}=await sbClient.auth.getSession();if(error)throw error;cloudMessage(session?'Supabase connection works; signed in.':'Supabase connection initialized. Sign in or create an account.')}
+ catch(e){cloudMessage('Connection error: '+e.message)}
+}
+async function signUpCloud(){
+ if(!sbClient&&!setCloudClient()){cloudMessage('Save your Supabase settings first.');return}
+ const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+ if(!email||password.length<8){cloudMessage('Enter a valid email and a password of at least 8 characters.');return}
+ try{const {data,error}=await sbClient.auth.signUp({email,password});if(error)throw error;
+ cloudMessage(data.session?'Account created. Loading your cloud data…':'Account created. Check your email to confirm, then sign in.');
+ if(data.session)await onCloudLogin(data.session.user);
+ }catch(e){cloudMessage('Sign-up error: '+e.message)}
+}
+async function signInCloud(){
+ if(!sbClient&&!setCloudClient()){cloudMessage('Save your Supabase settings first.');return}
+ const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+ try{const {data,error}=await sbClient.auth.signInWithPassword({email,password});if(error)throw error;await onCloudLogin(data.user)}
+ catch(e){cloudMessage('Sign-in error: '+e.message)}
+}
+async function signOutCloud(){
+ if(!sbClient)return;
+ try{if(cloudChannel){await sbClient.removeChannel(cloudChannel);cloudChannel=null}await sbClient.auth.signOut();cloudUser=null;cloudMessage('Signed out. This device keeps its local copy.')}
+ catch(e){cloudMessage('Sign-out error: '+e.message)}
+}
+async function onCloudLogin(user){
+ cloudUser=user;
+ try{
+  const {data,error}=await sbClient.from('jarvis_state').select('data,updated_at').eq('user_id',user.id).maybeSingle();
+  if(error)throw error;
+  if(data&&data.data){
+    db=normalizeDb(data.data);localStorage.setItem(KEY,JSON.stringify(db));render();
+    cloudMessage('Synced. Signed in as '+user.email+'. Cloud copy loaded.');
+  }else{
+    await pushCloud();cloudMessage('First device connected. Existing local data uploaded to your cloud account.');
+  }
+  subscribeCloud();
+ }catch(e){cloudMessage('Cloud setup error: '+e.message+' — check that the SQL setup was completed.')}
+}
+function normalizeDb(x){return {tasks:Array.isArray(x.tasks)?x.tasks:[],expenses:Array.isArray(x.expenses)?x.expenses:[],notes:Array.isArray(x.notes)?x.notes:[],study:Array.isArray(x.study)?x.study:[]}}
+async function pushCloud(){
+ if(!sbClient||!cloudUser||applyingRemote)return;
+ const payload={user_id:cloudUser.id,data:db,updated_at:new Date().toISOString()};
+ const {error}=await sbClient.from('jarvis_state').upsert(payload,{onConflict:'user_id'});
+ if(error)throw error;
+ cloudMessage('Cloud sync complete · '+new Date().toLocaleTimeString());
+}
+function queueCloudSave(){
+ if(!sbClient||!cloudUser||applyingRemote)return;
+ clearTimeout(cloudSaveTimer);
+ cloudSaveTimer=setTimeout(()=>pushCloud().catch(e=>cloudMessage('Sync failed: '+e.message)),700);
+}
+function subscribeCloud(){
+ if(!sbClient||!cloudUser)return;
+ if(cloudChannel)sbClient.removeChannel(cloudChannel);
+ cloudChannel=sbClient.channel('jarvis-state-'+cloudUser.id)
+ .on('postgres_changes',{event:'UPDATE',schema:'public',table:'jarvis_state',filter:'user_id=eq.'+cloudUser.id},payload=>{
+   if(!payload.new||!payload.new.data)return;
+   applyingRemote=true;db=normalizeDb(payload.new.data);localStorage.setItem(KEY,JSON.stringify(db));render();applyingRemote=false;
+   cloudMessage('Live update received from your other device.');
+ }).subscribe();
+}
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{tasks:[],expenses:[],notes:[],study:[]}}catch(e){return {tasks:[],expenses:[],notes:[],study:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render();queueCloudSave()}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function openAI(){window.open('https://chatgpt.com/','_blank','noopener')}
+function sayJarvis(text){if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=1;u.pitch=1; speechSynthesis.speak(u)}}
+function startVoiceCommand(){
+ const status=document.getElementById('voiceStatus');
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){status.textContent='Speech recognition is not supported in this browser. Use your keyboard microphone/dictation, or open ChatGPT Voice.';return}
+ const rec=new SR();rec.lang='en-IN';rec.interimResults=false;rec.maxAlternatives=1;
+ status.textContent='JARVIS is listening…';
+ rec.onresult=e=>{const phrase=e.results[0][0].transcript.trim();status.textContent='Heard: '+phrase;handleVoiceCommand(phrase)};
+ rec.onerror=e=>{status.textContent='Voice input error: '+e.error+'. Check microphone permission.'};
+ rec.onend=()=>{if(status.textContent==='JARVIS is listening…')status.textContent='Listening ended.'};
+ try{rec.start()}catch(e){status.textContent='Could not start microphone. Check permissions.'}
+}
+function handleVoiceCommand(raw){
+ const s=raw.toLowerCase().trim();
+ if(s.startsWith('add task ')){db.tasks.unshift({id:crypto.randomUUID(),text:raw.slice(9).trim(),due:'',done:false});save();sayJarvis('Task added.');return}
+ if(s.startsWith('remember ')){db.notes.unshift({id:crypto.randomUUID(),title:'Voice note',body:raw.slice(9).trim(),date:new Date().toISOString()});save();sayJarvis('Note saved.');return}
+ const expenseMatch=raw.match(/^(?:log|add) expense\\s+(\\d+(?:\\.\\d{1,2})?)\\s+(.+)$/i);
+ if(expenseMatch){db.expenses.unshift({id:crypto.randomUUID(),amount:Number(expenseMatch[1]),category:expenseMatch[2].trim(),note:'Added by voice',date:new Date().toISOString()});save();sayJarvis('Expense recorded.');return}
+ if(s.startsWith('open ')){
+  const target=s.slice(5);
+  if(target.includes('task'))showPanel('tasks');else if(target.includes('expense')||target.includes('finance'))showPanel('finance');else if(target.includes('study'))showPanel('study');else if(target.includes('note'))showPanel('notes');else if(target.includes('chatgpt'))openAI();else if(target.includes('setting'))showPanel('settings');else {sayJarvis('I do not recognise that destination.');return}
+  sayJarvis('Opening '+target);return;
+ }
+ if(s==='read dashboard'||s==='status report'){const pending=db.tasks.filter(t=>!t.done).length;const spend=db.expenses.reduce((a,x)=>a+x.amount,0);sayJarvis('You have '+pending+' pending tasks and recorded expenses totalling '+spend+' rupees.');return}
+ const status=document.getElementById('voiceStatus');status.textContent='Command not recognised. Try: add task…, remember…, log expense 250 food, open study, open expenses, or read dashboard.';sayJarvis('Command not recognised.')
+}
+function showPanel(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.panel===id));}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPanel(b.dataset.panel)));
+function addTask(){let v=document.getElementById('taskInput').value.trim();if(!v)return;db.tasks.unshift({id:crypto.randomUUID(),text:v,due:document.getElementById('taskDue').value,done:false});document.getElementById('taskInput').value='';save()}
+function toggleTask(id){let t=db.tasks.find(x=>x.id===id);if(t)t.done=!t.done;save()}
+function deleteTask(id){db.tasks=db.tasks.filter(x=>x.id!==id);save()}
+function addExpense(){let a=Number(document.getElementById('expenseAmount').value),c=document.getElementById('expenseCategory').value.trim();if(!(a>0)||!c){alert('Enter a valid amount and category.');return}db.expenses.unshift({id:crypto.randomUUID(),amount:a,category:c,note:document.getElementById('expenseNote').value.trim(),date:new Date().toISOString()});['expenseAmount','expenseCategory','expenseNote'].forEach(x=>document.getElementById(x).value='');save()}
+function saveNote(){let title=document.getElementById('noteTitle').value.trim(),body=document.getElementById('noteBody').value.trim();if(!title&&!body)return;db.notes.unshift({id:crypto.randomUUID(),title:title||'Untitled',body,date:new Date().toISOString()});document.getElementById('noteTitle').value='';document.getElementById('noteBody').value='';save()}
+function quickCapture(){let v=document.getElementById('captureText').value.trim();if(!v)return;if(document.getElementById('captureType').value==='task')db.tasks.unshift({id:crypto.randomUUID(),text:v,due:'',done:false});else db.notes.unshift({id:crypto.randomUUID(),title:'Quick idea',body:v,date:new Date().toISOString()});document.getElementById('captureText').value='';save();showPanel(document.getElementById('captureType').value==='task'?'tasks':'notes')}
+function startTimer(){if(timerHandle)return;document.getElementById('studyStatus').textContent='Focus session running.';timerHandle=setInterval(()=>{if(timerSeconds>0){timerSeconds--;updateTimer()}else{pauseTimer();document.getElementById('studyStatus').textContent='Session complete. Take a break.';alert('JARVIS: Focus session complete.')}},1000)}
+function pauseTimer(){clearInterval(timerHandle);timerHandle=null;document.getElementById('studyStatus').textContent='Timer paused.'}
+function resetTimer(){pauseTimer();timerSeconds=3000;updateTimer();document.getElementById('studyStatus').textContent='Ready for a focused session.'}
+function updateTimer(){document.getElementById('timer').textContent=String(Math.floor(timerSeconds/60)).padStart(2,'0')+':'+String(timerSeconds%60).padStart(2,'0')}
+function saveStudy(){let s=document.getElementById('studySubject').value.trim()||'Study session';db.study.unshift({subject:s,date:new Date().toISOString(),minutes:50});document.getElementById('studySubject').value='';save();document.getElementById('studyStatus').textContent='Session logged. Good work.'}
+function exportData(){let blob=new Blob([JSON.stringify({version:1,exported:new Date().toISOString(),data:db},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jarvis-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);document.getElementById('settingsStatus').textContent='Backup exported.'}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.data||!Array.isArray(x.data.tasks)||!Array.isArray(x.data.expenses)||!Array.isArray(x.data.notes))throw Error();if(!confirm('Replace current JARVIS data with this backup?'))return;db={tasks:x.data.tasks,expenses:x.data.expenses,notes:x.data.notes,study:Array.isArray(x.data.study)?x.data.study:[]};save();document.getElementById('settingsStatus').textContent='Backup imported.'}catch(err){alert('Invalid JARVIS backup file.')}};r.readAsText(f);e.target.value=''}
+function clearData(){if(confirm('Permanently erase all JARVIS data in this browser? Export a backup first if needed.')){db={tasks:[],expenses:[],notes:[],study:[]};save();document.getElementById('settingsStatus').textContent='Local data erased.'}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ document.getElementById('taskCount').textContent=db.tasks.filter(t=>!t.done).length;
+ let now=new Date(),month=db.expenses.filter(x=>{let d=new Date(x.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()}).reduce((s,x)=>s+x.amount,0);
+ document.getElementById('monthSpend').textContent=money(month);document.getElementById('totalSpend').textContent=money(db.expenses.reduce((s,x)=>s+x.amount,0));
+ document.getElementById('taskList').innerHTML=db.tasks.map(t=>`<div class="item"><label><input style="width:auto" type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')"> <span style="${t.done?'text-decoration:line-through;color:#789':''}">${esc(t.text)}</span><small>${t.due?'Due '+esc(t.due):'No due date'}</small></label><button class="danger" onclick="deleteTask('${t.id}')">×</button></div>`).join('')||'<p class="muted">No tasks yet.</p>';
+ document.getElementById('expenseList').innerHTML=db.expenses.slice(0,30).map(x=>`<div class="item"><span>${esc(x.category)}<small>${new Date(x.date).toLocaleString()} ${x.note?'· '+esc(x.note):''}</small></span><b>${money(x.amount)}</b></div>`).join('')||'<p class="muted">No expenses recorded.</p>';
+ document.getElementById('noteList').innerHTML=db.notes.map(n=>`<div class="item"><span><b>${esc(n.title)}</b><small>${esc(n.body)}</small></span><button class="danger" onclick="db.notes=db.notes.filter(x=>x.id!=='${n.id}');save()">×</button></div>`).join('')||'<p class="muted">No notes yet.</p>';
+ document.getElementById('studyLog').innerHTML=db.study.slice(0,20).map(s=>`<div class="item"><span>${esc(s.subject)}<small>${new Date(s.date).toLocaleString()}</small></span><b>${s.minutes} min</b></div>`).join('');
+}
+function tick(){let d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});document.getElementById('date').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});document.getElementById('net').textContent=navigator.onLine?'Online':'Offline'}
+window.addEventListener('online',tick);window.addEventListener('offline',tick);tick();setInterval(tick,15000);render();updateTimer();hydrateCloudConfig();
+if(setCloudClient()){sbClient.auth.getSession().then(({data})=>{if(data.session)onCloudLogin(data.session.user)}).catch(()=>{});}
+if('getBattery'in navigator){navigator.getBattery().then(b=>{document.getElementById('battery').textContent=Math.round(b.level*100)+'%';b.addEventListener('levelchange',()=>document.getElementById('battery').textContent=Math.round(b.level*100)+'%')}).catch(()=>{})}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
