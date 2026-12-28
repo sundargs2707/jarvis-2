@@ -55,6 +55,6 @@ Siri launches the PWA URL; it does not expose a custom native Siri intent or exe
 - Keep `index.html`, `manifest.webmanifest`, `sw.js`, `supabase-setup.sql`, and `icons/` at repository root.
 - GitHub repository → Settings → Pages → Deploy from branch → main / root.
 - Wait for the HTTPS deployment. Reopen the app on each device; if stale, close the PWA and reopen it after a refresh.
-
+JARVIS 2.1 — GitHub Pages deployment trigger
 ## Important sync limitation
 This build stores the complete app state in one JSON row per account. It syncs after changes and receives realtime updates. If both devices edit different records at exactly the same time, the most recent whole-state upload can overwrite the other device's simultaneous edit (last-write-wins). For normal one-person sequential use this is usually acceptable; for conflict-free multi-device editing, the next version should sync each record independently.
